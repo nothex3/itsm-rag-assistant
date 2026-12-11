@@ -11,17 +11,18 @@ Built from scratch for a public portfolio. Sample KB only — no proprietary ITG
 - **Vector retrieval**: local numpy store (default) or **pgvector** via Docker Compose
 - **OpenAI-compatible** chat + embeddings HTTP client, plus offline **stub** providers for tests
 - **Eval**: 25 labeled questions, keyword/retrieval scoring script
-- **pytest** + **Docker Compose**
+- **pytest** + **Docker Compose** + **GitHub Actions**
 
-Optional: point `ITSM_RAG_LLM_*` / `ITSM_RAG_EMBED_*` at an OpenAI-compatible gateway (for example [model-access-gateway](https://github.com/nothex3/model-access-gateway)). The gateway is **not** required to run tests or the stub eval.
+Optional: point `ITSM_RAG_LLM_*` / `ITSM_RAG_EMBED_*` at an OpenAI-compatible gateway (for example [model-access-gateway](https://github.com/nothex3/model-access-gateway)) or directly at Groq. The gateway is **not** required to run tests or the stub eval.
 
 ## Quick start (local stub)
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+cp .env.example .env
 
-# ingest + ask via API
+# ingest + ask via API (stub LLM + hashing embeddings)
 uvicorn app.main:app --reload --port 8080
 ```
 
@@ -30,6 +31,35 @@ curl -s -X POST localhost:8080/ingest -H 'content-type: application/json' -d '{"
 curl -s -X POST localhost:8080/ask -H 'content-type: application/json' \
   -d '{"question":"How do I reset my corporate password?"}' | python3 -m json.tool
 ```
+
+## Pointing at model-access-gateway or Groq
+
+See [`.env.example`](.env.example) for the full variable list. Never commit real API keys — use env / Cursor secrets.
+
+### Via [model-access-gateway](https://github.com/nothex3/model-access-gateway)
+
+Start the gateway locally, then:
+
+```bash
+export ITSM_RAG_LLM_PROVIDER=http
+export ITSM_RAG_LLM_BASE_URL=http://127.0.0.1:8000/v1
+export ITSM_RAG_LLM_API_KEY=test-key   # or gateway auth token
+export ITSM_RAG_LLM_MODEL=groq-llama   # logical model id from the gateway
+# Embeddings may stay stub/hashing if the gateway has no embed route:
+export ITSM_RAG_EMBED_PROVIDER=stub
+```
+
+### Directly at Groq (OpenAI-compatible)
+
+```bash
+export ITSM_RAG_LLM_PROVIDER=http
+export ITSM_RAG_LLM_BASE_URL=https://api.groq.com/openai/v1
+export ITSM_RAG_LLM_API_KEY="$GROQ_API_KEY"
+export ITSM_RAG_LLM_MODEL=openai/gpt-oss-20b
+export ITSM_RAG_EMBED_PROVIDER=stub
+```
+
+Then restart `uvicorn` (or the Compose service) so settings reload.
 
 ## Docker Compose
 
@@ -47,18 +77,6 @@ docker compose --profile pgvector up --build
 
 Then call `/ingest` and `/ask` on port `8080`.
 
-### Pointing at a real OpenAI-compatible API
-
-```bash
-export ITSM_RAG_LLM_PROVIDER=http
-export ITSM_RAG_LLM_BASE_URL=http://127.0.0.1:8000/v1
-export ITSM_RAG_LLM_API_KEY=sk-...
-export ITSM_RAG_LLM_MODEL=your-model
-export ITSM_RAG_EMBED_PROVIDER=http
-export ITSM_RAG_EMBED_BASE_URL=http://127.0.0.1:8000/v1
-export ITSM_RAG_EMBED_MODEL=your-embed-model
-```
-
 ## Knowledge base
 
 Sample articles live under [`docs/kb/`](docs/kb/) (password reset, VPN, incidents, service requests, email, laptops, access, change, MFA, printers, SLA, knowledge tips).
@@ -71,9 +89,9 @@ python3 eval/run_eval.py
 
 Labeled set: [`eval/questions.jsonl`](eval/questions.jsonl) (25 questions).
 
-### Measured results (this environment)
+### Measured results — stub (offline)
 
-Command: `python3 eval/run_eval.py` with stub LLM + stub hashing embeddings + local store.
+Command: `python3 eval/run_eval.py` with **stub** LLM + **stub** hashing embeddings + local store.
 
 | Metric | Value |
 |--------|-------|
@@ -84,7 +102,9 @@ Command: `python3 eval/run_eval.py` with stub LLM + stub hashing embeddings + lo
 | Mean keyword coverage | **1.00** |
 | Latency mean / p50 / p95 | **0.31 / 0.29 / 0.33 ms** |
 
-Numbers are from the stub extractive LLM + hashing embeddings on this labeled set (not a hosted production model). Re-run `eval/run_eval.py` after corpus or retrieval changes.
+These numbers are **stub / offline only** (extractive stub LLM + hashing embeddings). They are not hosted-model production metrics. Re-run `eval/run_eval.py` after corpus or retrieval changes.
+
+Live HTTP-LLM metrics are published only after a successful measured run in this environment; until then, stub numbers above are the only claimed results.
 
 ### Tests
 
@@ -92,7 +112,7 @@ Numbers are from the stub extractive LLM + hashing embeddings on this labeled se
 python3 -m pytest -q
 ```
 
-Measured: **10 passed** in **0.17s** (Python 3.12.3).
+Measured: **10 passed** in **0.22s** (Python 3.12.3).
 
 ## API sketch
 
@@ -110,10 +130,12 @@ app/           FastAPI app, chunking, embeddings, store, LLM client
 docs/kb/       Sample ITSM markdown KB
 eval/          Labeled questions + scoring script
 tests/         pytest suite (stub providers)
+.env.example   Documented env vars (no secrets)
 Dockerfile
 docker-compose.yml
+.github/workflows/pytest.yml
 ```
 
 ## Configuration
 
-Environment variables use prefix `ITSM_RAG_`. See `app/config.py` for defaults (`store_backend`, `llm_provider`, `embed_provider`, chunk sizes, etc.).
+Environment variables use prefix `ITSM_RAG_`. See `.env.example` and `app/config.py` for defaults (`store_backend`, `llm_provider`, `embed_provider`, chunk sizes, etc.).
