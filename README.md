@@ -75,6 +75,17 @@ Postgres + pgvector:
 docker compose --profile pgvector up --build
 ```
 
+### Compose profile: LLM via gateway
+
+Wire chat to a host-side OpenAI-compatible gateway (for example [model-access-gateway](https://github.com/nothex3/model-access-gateway) on port `8000`). Embeddings default to stub/hashing; override with `ITSM_RAG_EMBED_PROVIDER=http` if the gateway serves embeddings.
+
+```bash
+# Gateway must already be listening on the host (:8000).
+export ITSM_RAG_LLM_API_KEY=test-key
+export ITSM_RAG_LLM_MODEL=groq-llama
+docker compose --profile gateway up --build
+```
+
 Then call `/ingest` and `/ask` on port `8080`.
 
 ## Knowledge base
@@ -122,6 +133,8 @@ POST /ask     {"question": str, "top_k"?: int}
 → {"answer": str, "citations": [{"doc_id", "snippet", "score"}], "model": str}
 GET  /health
 ```
+
+Optional: set `ITSM_RAG_ADMIN_TOKEN` so `POST /ingest` requires `Authorization: Bearer …` or `X-Admin-Token`.
 
 ## Layout
 
