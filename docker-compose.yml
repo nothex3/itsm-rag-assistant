@@ -38,15 +38,39 @@ services:
       ITSM_RAG_LLM_PROVIDER: stub
       ITSM_RAG_EMBED_PROVIDER: stub
       ITSM_RAG_DOCS_DIR: /app/docs/kb
-      # Optional: point chat/embeddings at an OpenAI-compatible gateway
-      # ITSM_RAG_LLM_PROVIDER: http
-      # ITSM_RAG_LLM_BASE_URL: http://host.docker.internal:8000/v1
-      # ITSM_RAG_EMBED_PROVIDER: http
-      # ITSM_RAG_EMBED_BASE_URL: http://host.docker.internal:8000/v1
     depends_on:
       db:
         condition: service_healthy
     profiles: ["pgvector"]
+
+  # Optional: wire chat (and optionally embeddings) to a host-side
+  # OpenAI-compatible gateway such as model-access-gateway on :8000.
+  # Start the gateway first, then:
+  #   docker compose --profile gateway up --build
+  # Override keys/models via env or a .env file next to this compose file.
+  api-gateway:
+    build: .
+    ports:
+      - "8080:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      ITSM_RAG_STORE_BACKEND: local
+      ITSM_RAG_LOCAL_STORE_PATH: /data/vector_store.npz
+      ITSM_RAG_DOCS_DIR: /app/docs/kb
+      ITSM_RAG_LLM_PROVIDER: http
+      ITSM_RAG_LLM_BASE_URL: ${ITSM_RAG_LLM_BASE_URL:-http://host.docker.internal:8000/v1}
+      ITSM_RAG_LLM_API_KEY: ${ITSM_RAG_LLM_API_KEY:-test-key}
+      ITSM_RAG_LLM_MODEL: ${ITSM_RAG_LLM_MODEL:-groq-llama}
+      # Default embeddings stay stub/hashing; set PROVIDER=http to use gateway embeds.
+      ITSM_RAG_EMBED_PROVIDER: ${ITSM_RAG_EMBED_PROVIDER:-stub}
+      ITSM_RAG_EMBED_BASE_URL: ${ITSM_RAG_EMBED_BASE_URL:-http://host.docker.internal:8000/v1}
+      ITSM_RAG_EMBED_API_KEY: ${ITSM_RAG_EMBED_API_KEY:-test-key}
+      ITSM_RAG_EMBED_MODEL: ${ITSM_RAG_EMBED_MODEL:-stub-embed}
+      ITSM_RAG_ADMIN_TOKEN: ${ITSM_RAG_ADMIN_TOKEN:-}
+    volumes:
+      - rag-data:/data
+    profiles: ["gateway"]
 
 volumes:
   rag-data:

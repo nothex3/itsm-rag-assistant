@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import statistics
 import sys
 import time
@@ -58,16 +59,50 @@ def main() -> int:
         type=Path,
         default=ROOT / "eval" / "last_run.json",
     )
+    parser.add_argument(
+        "--llm-provider",
+        default="stub",
+        choices=["stub", "http"],
+        help="LLM provider (default stub; use http for live Groq/gateway)",
+    )
+    parser.add_argument("--llm-base-url", default=os.environ.get("ITSM_RAG_LLM_BASE_URL", "http://127.0.0.1:8000/v1"))
+    parser.add_argument(
+        "--llm-api-key",
+        default=os.environ.get("ITSM_RAG_LLM_API_KEY") or os.environ.get("GROQ_API_KEY") or "test-key",
+    )
+    parser.add_argument("--llm-model", default=os.environ.get("ITSM_RAG_LLM_MODEL", "stub-chat"))
+    parser.add_argument(
+        "--embed-provider",
+        default="stub",
+        choices=["stub", "http"],
+        help="Embedding provider (default stub/hashing)",
+    )
+    parser.add_argument(
+        "--ask-delay-seconds",
+        type=float,
+        default=0.0,
+        help="Sleep between asks (useful under free-tier rate limits)",
+    )
     args = parser.parse_args()
 
     settings = Settings(
-        llm_provider="stub",
-        embed_provider="stub",
+        llm_provider=args.llm_provider,
+        llm_base_url=args.llm_base_url,
+        llm_api_key=args.llm_api_key,
+        llm_model=args.llm_model if args.llm_provider != "stub" else "stub-chat",
+        embed_provider=args.embed_provider,
         store_backend="local",
         local_store_path=str(args.store_path),
         docs_dir=str(args.docs_dir),
         top_k=args.top_k,
     )
+    # Do not print api keys.
+    print(
+        "=== ITSM RAG eval ===\n"
+        f"llm_provider={settings.llm_provider} model={settings.llm_model}\n"
+        f"embed_provider={settings.embed_provider} store=local"
+    )
+
     service = RagService(settings)
     ingest = service.ingest(args.docs_dir, reset=True)
 
@@ -78,7 +113,9 @@ def main() -> int:
     latencies_ms: list[float] = []
     details: list[dict] = []
 
-    for row in questions:
+    for idx, row in enumerate(questions):
+        if idx and args.ask_delay_seconds > 0:
+            time.sleep(args.ask_delay_seconds)
         started = time.perf_counter()
         result = service.ask(row["question"], top_k=args.top_k)
         latency_ms = (time.perf_counter() - started) * 1000
@@ -104,6 +141,7 @@ def main() -> int:
                 "answer_keyword_hit": answer_ok,
                 "latency_ms": round(latency_ms, 2),
                 "cited_docs": sorted(cited_docs),
+                "model": result.model,
             }
         )
 
@@ -112,6 +150,9 @@ def main() -> int:
         "questions": n,
         "documents_ingested": ingest.documents,
         "chunks_ingested": ingest.chunks,
+        "llm_provider": settings.llm_provider,
+        "llm_model": settings.llm_model,
+        "embed_provider": settings.embed_provider,
         "retrieval_hit_rate": round(retrieval_hits / n, 4) if n else 0.0,
         "answer_keyword_hit_rate": round(keyword_hits / n, 4) if n else 0.0,
         "mean_keyword_coverage": round(statistics.mean(coverages), 4) if coverages else 0.0,
@@ -128,12 +169,11 @@ def main() -> int:
     args.json_out.parent.mkdir(parents=True, exist_ok=True)
     args.json_out.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    print("=== ITSM RAG eval ===")
     print(f"questions: {summary['questions']}")
     print(f"ingest: {summary['documents_ingested']} docs / {summary['chunks_ingested']} chunks")
     print(f"retrieval_hit_rate: {summary['retrieval_hit_rate']:.2f}")
     print(f"answer_keyword_hit_rate: {summary['answer_keyword_hit_rate']:.2f}")
-    print(f"mean_keyword_coverage: {summary['mean_keyword_coverage']:.2f}")
+    print(f"mean_keyword_coverage: {summary['mean_keyword_coverage']:.4f}")
     lat = summary["latency_ms"]
     print(f"latency_ms mean/p50/p95: {lat['mean']:.2f} / {lat['p50']:.2f} / {lat['p95']:.2f}")
     print(f"wrote: {args.json_out}")
