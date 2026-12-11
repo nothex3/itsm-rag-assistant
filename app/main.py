@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException
 
 from app.config import get_settings
 from app.schemas import AskRequest, AskResponse, HealthResponse, IngestRequest, IngestResponse
@@ -24,6 +24,33 @@ def get_service() -> RagService:
     return _service
 
 
+def _extract_admin_token(
+    authorization: str | None,
+    x_admin_token: str | None,
+) -> str | None:
+    if x_admin_token and x_admin_token.strip():
+        return x_admin_token.strip()
+    if authorization:
+        parts = authorization.split(None, 1)
+        if len(parts) == 2 and parts[0].lower() == "bearer" and parts[1].strip():
+            return parts[1].strip()
+    return None
+
+
+def require_ingest_auth(
+    *,
+    authorization: str | None = None,
+    x_admin_token: str | None = None,
+) -> None:
+    """When ITSM_RAG_ADMIN_TOKEN is set, require Bearer or X-Admin-Token."""
+    expected = (get_settings().admin_token or "").strip()
+    if not expected:
+        return
+    provided = _extract_admin_token(authorization, x_admin_token)
+    if provided != expected:
+        raise HTTPException(status_code=401, detail="Invalid or missing admin token")
+
+
 @app.get("/health", response_model=HealthResponse)
 def health() -> HealthResponse:
     settings = get_settings()
@@ -38,7 +65,12 @@ def health() -> HealthResponse:
 
 
 @app.post("/ingest", response_model=IngestResponse)
-def ingest(body: IngestRequest) -> IngestResponse:
+def ingest(
+    body: IngestRequest,
+    authorization: str | None = Header(default=None),
+    x_admin_token: str | None = Header(default=None, alias="X-Admin-Token"),
+) -> IngestResponse:
+    require_ingest_auth(authorization=authorization, x_admin_token=x_admin_token)
     service = get_service()
     try:
         return service.ingest(body.docs_dir, reset=body.reset)

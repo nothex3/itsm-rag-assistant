@@ -36,6 +36,9 @@ class Settings(BaseSettings):
     # Docs root for default ingest
     docs_dir: str = "docs/kb"
 
+    # Optional admin token for POST /ingest. Empty = open (local demos).
+    admin_token: str = ""
+
 
 @lru_cache
 def get_settings() -> Settings:
