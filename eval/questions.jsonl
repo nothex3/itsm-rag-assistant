@@ -1,0 +1,25 @@
+{"id": "q01", "question": "How can an employee reset a forgotten corporate password?", "expected_doc_ids": ["password-reset"], "expected_keywords": ["identity portal", "Forgot password", "one-time code"]}
+{"id": "q02", "question": "What should help desk verify before an assisted password reset?", "expected_doc_ids": ["password-reset"], "expected_keywords": ["Verify identity", "badge ID", "manager confirmation"]}
+{"id": "q03", "question": "How many failed login attempts lock an account?", "expected_doc_ids": ["password-reset"], "expected_keywords": ["five", "unlock"]}
+{"id": "q04", "question": "How do remote staff connect to internal systems?", "expected_doc_ids": ["vpn-access"], "expected_keywords": ["VPN", "Remote staff", "catalog request"]}
+{"id": "q05", "question": "What VPN configuration profile should users import?", "expected_doc_ids": ["vpn-access"], "expected_keywords": ["corp-remote"]}
+{"id": "q06", "question": "What is the P1 response target for incidents?", "expected_doc_ids": ["incident-management"], "expected_keywords": ["15 minutes"]}
+{"id": "q07", "question": "When is a major-incident bridge opened?", "expected_doc_ids": ["incident-management"], "expected_keywords": ["P1", "bridge"]}
+{"id": "q08", "question": "How soon should a post-incident review happen after a major incident?", "expected_doc_ids": ["incident-management"], "expected_keywords": ["five business days"]}
+{"id": "q09", "question": "What is the standard fulfillment SLA for service requests?", "expected_doc_ids": ["service-request"], "expected_keywords": ["three business days"]}
+{"id": "q10", "question": "Which approvals are needed for privileged roles?", "expected_doc_ids": ["service-request"], "expected_keywords": ["Security", "privileged"]}
+{"id": "q11", "question": "What is the default mailbox quota for new employees?", "expected_doc_ids": ["email-outlook"], "expected_keywords": ["50 GB"]}
+{"id": "q12", "question": "How should users report phishing emails?", "expected_doc_ids": ["email-outlook"], "expected_keywords": ["Report message", "add-in"]}
+{"id": "q13", "question": "What should a user do if a laptop is stolen?", "expected_doc_ids": ["laptop-support"], "expected_keywords": ["Security hotline", "remote wipe", "P2"]}
+{"id": "q14", "question": "Must company laptops keep disk encryption enabled?", "expected_doc_ids": ["laptop-support"], "expected_keywords": ["encryption", "must not disable"]}
+{"id": "q15", "question": "How quickly are leaver accounts disabled?", "expected_doc_ids": ["access-management"], "expected_keywords": ["one hour"]}
+{"id": "q16", "question": "Where must privileged accounts store credentials?", "expected_doc_ids": ["access-management"], "expected_keywords": ["PAM vault"]}
+{"id": "q17", "question": "What change types exist in change management?", "expected_doc_ids": ["change-management"], "expected_keywords": ["Standard", "Normal", "Emergency"]}
+{"id": "q18", "question": "When are only emergency changes allowed?", "expected_doc_ids": ["change-management"], "expected_keywords": ["freeze"]}
+{"id": "q19", "question": "When are knowledge articles flagged as stale?", "expected_doc_ids": ["knowledge-article-tips"], "expected_keywords": ["12 months"]}
+{"id": "q20", "question": "What is the CSAT target score?", "expected_doc_ids": ["sla-and-metrics"], "expected_keywords": ["4.5"]}
+{"id": "q21", "question": "Which MFA factor is preferred?", "expected_doc_ids": ["mfa-and-security"], "expected_keywords": ["authenticator app"]}
+{"id": "q22", "question": "How long do Follow-Me print jobs remain available?", "expected_doc_ids": ["printer-and-office"], "expected_keywords": ["24 hours"]}
+{"id": "q23", "question": "Do guest Wi-Fi codes reach internal systems?", "expected_doc_ids": ["printer-and-office"], "expected_keywords": ["do not reach", "internal"]}
+{"id": "q24", "question": "How often must managers recertify access?", "expected_doc_ids": ["access-management"], "expected_keywords": ["quarterly"]}
+{"id": "q25", "question": "What happens to the SLA clock when waiting on customer?", "expected_doc_ids": ["service-request"], "expected_keywords": ["pauses", "Waiting on customer"]}

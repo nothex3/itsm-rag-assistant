@@ -1,0 +1,52 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: itsm_rag
+      POSTGRES_USER: rag
+      POSTGRES_PASSWORD: rag
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rag -d itsm_rag"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    profiles: ["pgvector"]
+
+  api-local:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      ITSM_RAG_STORE_BACKEND: local
+      ITSM_RAG_LOCAL_STORE_PATH: /data/vector_store.npz
+      ITSM_RAG_LLM_PROVIDER: stub
+      ITSM_RAG_EMBED_PROVIDER: stub
+      ITSM_RAG_DOCS_DIR: /app/docs/kb
+    volumes:
+      - rag-data:/data
+    profiles: ["local"]
+
+  api-pgvector:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      ITSM_RAG_STORE_BACKEND: pgvector
+      ITSM_RAG_DATABASE_URL: postgresql://rag:rag@db:5432/itsm_rag
+      ITSM_RAG_LLM_PROVIDER: stub
+      ITSM_RAG_EMBED_PROVIDER: stub
+      ITSM_RAG_DOCS_DIR: /app/docs/kb
+      # Optional: point chat/embeddings at an OpenAI-compatible gateway
+      # ITSM_RAG_LLM_PROVIDER: http
+      # ITSM_RAG_LLM_BASE_URL: http://host.docker.internal:8000/v1
+      # ITSM_RAG_EMBED_PROVIDER: http
+      # ITSM_RAG_EMBED_BASE_URL: http://host.docker.internal:8000/v1
+    depends_on:
+      db:
+        condition: service_healthy
+    profiles: ["pgvector"]
+
+volumes:
+  rag-data:
