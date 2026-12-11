@@ -1,0 +1,10 @@
+.git
+.venv
+venv
+.data
+__pycache__
+.pytest_cache
+eval/last_run.json
+*.npz
+.env
+README.md
