@@ -63,7 +63,11 @@ class StubChatClient:
             return answer[:1400]
         if context:
             return context[:500]
-        return "I do not have enough information in the knowledge base to answer."
+        return (
+            "I do not have enough information in the knowledge base to answer. "
+            "Please open an IT support ticket and include your user id, the error "
+            "message or screenshot, asset/hostname if relevant, and how urgent this is."
+        )
 
 
 class HttpChatClient:

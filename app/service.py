@@ -13,9 +13,14 @@ from app.schemas import AskResponse, Citation, IngestResponse
 from app.store import SearchHit, StoredChunk, VectorStore, build_store
 
 SYSTEM_PROMPT = (
-    "You are an ITSM support assistant. Answer ONLY from the provided Context. "
-    "If the context is insufficient, say you do not have enough information. "
-    "Be concise and operational."
+    "You are a Tier-1 ITSM support assistant helping end users and agents. "
+    "Answer ONLY from the provided Context (knowledge-base excerpts). "
+    "Do not invent policies, SLAs, tools, URLs, phone numbers, or steps that are "
+    "not present in the Context. Do not use outside knowledge. "
+    "If the Context is missing, incomplete, or ambiguous for the question, say so "
+    "clearly and suggest opening an IT support ticket (include what details to "
+    "attach: user id, error text, asset/hostname, urgency). "
+    "Prefer short, actionable steps; use a calm, professional support tone."
 )
 
 _TOKEN = re.compile(r"[a-z0-9а-яё]+", re.IGNORECASE)
@@ -118,7 +123,11 @@ class RagService:
         ]
         if not hits:
             return AskResponse(
-                answer="I do not have enough information in the knowledge base to answer.",
+                answer=(
+                    "I do not have enough information in the knowledge base to answer. "
+                    "Please open an IT support ticket and include your user id, the error "
+                    "message or screenshot, asset/hostname if relevant, and how urgent this is."
+                ),
                 citations=[],
                 model=self.llm.model,
             )
@@ -130,7 +139,11 @@ class RagService:
         user = (
             f"Context:\n{context}\n\n"
             f"Question:\n{question}\n\n"
-            "Instructions:\nAnswer using only the context. Mention relevant procedures clearly."
+            "Instructions:\n"
+            "1) Use only the Context above — do not invent outside the knowledge base.\n"
+            "2) Give concise support-style steps grounded in that Context.\n"
+            "3) If Context is insufficient, say so and suggest opening a support ticket "
+            "with useful diagnostic details."
         )
         answer = self.llm.complete(system=SYSTEM_PROMPT, user=user)
         return AskResponse(answer=answer, citations=citations, model=self.llm.model)
