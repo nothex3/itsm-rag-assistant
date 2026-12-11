@@ -80,11 +80,13 @@ class HttpChatClient:
         api_key: str,
         model: str,
         timeout: float = 60.0,
+        max_tokens: int = 1024,
     ) -> None:
         self.base_url = base_url.rstrip("/")
         self.api_key = api_key
         self.model = model
         self.timeout = timeout
+        self.max_tokens = max_tokens
 
     def complete(self, *, system: str, user: str) -> str:
         payload = {
@@ -94,6 +96,7 @@ class HttpChatClient:
                 {"role": "user", "content": user},
             ],
             "temperature": 0,
+            "max_tokens": self.max_tokens,
         }
         headers = {"Authorization": f"Bearer {self.api_key}"}
         with httpx.Client(timeout=self.timeout) as client:

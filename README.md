@@ -111,11 +111,33 @@ Command: `python3 eval/run_eval.py` with **stub** LLM + **stub** hashing embeddi
 | Retrieval hit rate | **1.00** |
 | Answer keyword hit rate (≥50% keywords) | **1.00** |
 | Mean keyword coverage | **1.00** |
-| Latency mean / p50 / p95 | **0.31 / 0.29 / 0.33 ms** |
+| Latency mean / p50 / p95 | **0.34 / 0.31 / 0.35 ms** |
 
 These numbers are **stub / offline only** (extractive stub LLM + hashing embeddings). They are not hosted-model production metrics. Re-run `eval/run_eval.py` after corpus or retrieval changes.
 
-Live HTTP-LLM metrics are published only after a successful measured run in this environment; until then, stub numbers above are the only claimed results.
+### Measured results — live (Groq HTTP LLM)
+
+Command (this environment): HTTP chat via Groq `openai/gpt-oss-20b`, **stub hashing embeddings**, local store, `--ask-delay-seconds 2.5`.
+
+```bash
+python3 eval/run_eval.py --llm-provider http \
+  --llm-base-url https://api.groq.com/openai/v1 \
+  --llm-api-key "$GROQ_API_KEY" \
+  --llm-model openai/gpt-oss-20b \
+  --ask-delay-seconds 2.5
+```
+
+| Metric | Value |
+|--------|-------|
+| Questions | 25 |
+| Ingest | 12 docs / 47 chunks |
+| Retrieval hit rate | **1.00** |
+| Answer keyword hit rate (≥50% keywords) | **0.84** |
+| Mean keyword coverage | **0.7800** |
+| Latency mean / p50 / p95 | **413.48 / 387.88 / 584.19 ms** |
+| LLM model | `openai/gpt-oss-20b` (all 25 asks) |
+
+Only publish live metrics after a successful measured run. Never commit API keys.
 
 ### Tests
 
@@ -123,7 +145,7 @@ Live HTTP-LLM metrics are published only after a successful measured run in this
 python3 -m pytest -q
 ```
 
-Measured: **10 passed** in **0.22s** (Python 3.12.3).
+Measured: **15 passed** in **0.23s** (Python 3.12.3).
 
 ## API sketch
 
