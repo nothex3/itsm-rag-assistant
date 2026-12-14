@@ -1,5 +1,7 @@
 # itsm-rag-assistant
 
+[![CI](https://github.com/nothex3/itsm-rag-assistant/actions/workflows/pytest.yml/badge.svg)](https://github.com/nothex3/itsm-rag-assistant/actions/workflows/pytest.yml)
+
 RAG assistant for ITSM support: answers from a markdown knowledge base with **source citations** (doc id + snippet) and a labeled eval set for quality measurement.
 
 Portfolio project built for public demos. Sample KB only — no proprietary ITG content.
