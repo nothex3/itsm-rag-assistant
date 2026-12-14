@@ -2,7 +2,7 @@
 
 RAG assistant for ITSM support: answers from a markdown knowledge base with **source citations** (doc id + snippet) and a labeled eval set for quality measurement.
 
-Built from scratch for a public portfolio. Sample KB only — no proprietary ITG content.
+Portfolio project built for public demos. Sample KB only — no proprietary ITG content.
 
 ## Features
 
@@ -34,7 +34,7 @@ curl -s -X POST localhost:8080/ask -H 'content-type: application/json' \
 
 ## Pointing at model-access-gateway or Groq
 
-See [`.env.example`](.env.example) for the full variable list. Never commit real API keys — use env / Cursor secrets.
+See [`.env.example`](.env.example) for the full variable list. Never commit real API keys — keep them in environment variables or a local secret store.
 
 ### Via [model-access-gateway](https://github.com/nothex3/model-access-gateway)
 
@@ -117,7 +117,7 @@ These numbers are **stub / offline only** (extractive stub LLM + hashing embeddi
 
 ### Measured results — live (Groq HTTP LLM)
 
-Command (this environment): HTTP chat via Groq `openai/gpt-oss-20b`, **stub hashing embeddings**, local store, `--ask-delay-seconds 2.5`.
+Measured with HTTP chat via Groq `openai/gpt-oss-20b`, **stub hashing embeddings**, local store, and `--ask-delay-seconds 2.5`:
 
 ```bash
 python3 eval/run_eval.py --llm-provider http \
