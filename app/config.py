@@ -36,7 +36,7 @@ class Settings(BaseSettings):
     # Docs root for default ingest
     docs_dir: str = "docs/kb"
 
-    # Optional admin token for POST /ingest. Empty = open (local demos).
+    # Optional admin token for POST /ingest. Empty = ingest stays open.
     admin_token: str = ""
 
 

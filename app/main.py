@@ -82,7 +82,7 @@ def ingest(
 def ask(body: AskRequest) -> AskResponse:
     service = get_service()
     if service.store.count() == 0:
-        # Best-effort auto-ingest of default KB for empty local demos.
+        # Best-effort auto-ingest of the default KB when the store is empty.
         try:
             service.ingest(reset=True)
         except FileNotFoundError as exc:

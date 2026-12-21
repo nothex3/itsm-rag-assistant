@@ -108,7 +108,7 @@ def test_ingest_requires_admin_token_when_configured(tmp_path: Path, monkeypatch
 
 def test_ask_unaffected_by_admin_token(tmp_path: Path, monkeypatch):
     client = _api_client(tmp_path, monkeypatch, admin_token="secret-admin")
-    # Auto-ingest path on empty store should still work for /ask demos.
+    # Auto-ingest path on empty store should still allow /ask.
     ask = client.post("/ask", json={"question": "How do I reset my corporate password?"})
     assert ask.status_code == 200
     assert ask.json()["answer"]
